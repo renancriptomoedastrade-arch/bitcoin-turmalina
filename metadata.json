@@ -1,0 +1,8 @@
+{
+  "name": "Turmalina Exchange",
+  "description": "A high-performance, professional cryptocurrency exchange with real-time order matching and blockchain integration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

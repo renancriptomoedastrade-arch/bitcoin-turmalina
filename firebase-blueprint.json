@@ -1,0 +1,175 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Stores user profile and internal wallet state",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string", "format": "uri" },
+        "walletAddress": { "type": "string", "description": "MetaMask or internal address" },
+        "tokens": { "type": "object", "description": "Map of token symbols to balances" }
+      },
+      "required": ["uid", "email"]
+    },
+    "Token": {
+      "title": "Token Definition",
+      "description": "Metadata for custom tokens minted in the factory",
+      "type": "object",
+      "properties": {
+        "symbol": { "type": "string" },
+        "name": { "type": "string" },
+        "totalSupply": { "type": "number" },
+        "creator": { "type": "string", "description": "Address of the creator" },
+        "createdAt": { "type": "number", "description": "Timestamp" }
+      },
+      "required": ["symbol", "name", "totalSupply", "creator"]
+    },
+    "Order": {
+      "title": "Exchange Order",
+      "description": "Buy or sell order in the order book",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "market": { "type": "string", "description": "e.g. BGAXE/ETH" },
+        "price": { "type": "number" },
+        "amount": { "type": "number" },
+        "total": { "type": "number" },
+        "type": { "type": "string", "enum": ["buy", "sell"] },
+        "timestamp": { "type": "number" },
+        "userUid": { "type": "string", "description": "UID of the order creator" }
+      },
+      "required": ["id", "market", "price", "amount", "total", "type", "timestamp", "userUid"]
+    },
+    "Trade": {
+      "title": "Market Trade",
+      "description": "Executed trade record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "market": { "type": "string" },
+        "price": { "type": "number" },
+        "amount": { "type": "number" },
+        "type": { "type": "string", "enum": ["buy", "sell"] },
+        "timestamp": { "type": "number" }
+      },
+      "required": ["id", "market", "price", "amount", "type", "timestamp"]
+    },
+    "Transaction": {
+      "title": "User Transaction",
+      "description": "Record of a financial movement (deposit, withdrawal, trade, transfer, mint)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userUid": { "type": "string" },
+        "type": { "type": "string", "enum": ["deposit", "withdrawal", "trade", "transfer", "mint"] },
+        "amount": { "type": "number" },
+        "token": { "type": "string" },
+        "details": { "type": "string" },
+        "timestamp": { "type": "number" }
+      },
+      "required": ["id", "userUid", "type", "amount", "token", "timestamp"]
+    },
+    "Chat": {
+      "title": "Chat Message",
+      "description": "User message in global or pair-specific chat channels",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "uid": { "type": "string", "description": "UID of the message creator" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "text": { "type": "string", "description": "Message content" },
+        "channel": { "type": "string", "description": "e.g. #global or #TURM/ETH" },
+        "timestamp": { "type": "number", "description": "Server timestamp" },
+        "role": { "type": "string" }
+      },
+      "required": ["uid", "displayName", "text", "channel", "timestamp"]
+    },
+    "Referral": {
+      "title": "Referral Record",
+      "description": "Indique-e-Ganhe affiliate signups and reward tracking",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Referred user UID" },
+        "referredUid": { "type": "string" },
+        "referredEmail": { "type": "string" },
+        "referredName": { "type": "string" },
+        "referrerUid": { "type": "string" },
+        "claimed": { "type": "boolean" },
+        "timestamp": { "type": "number" }
+      },
+      "required": ["id", "referredUid", "referrerUid", "claimed"]
+    },
+    "SupportRoom": {
+      "title": "Support Room",
+      "description": "A conversation ticket/room between a user and support admins",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "userName": { "type": "string" },
+        "lastMessageText": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "resolved"] },
+        "adminUnread": { "type": "boolean" },
+        "userUnread": { "type": "boolean" },
+        "lastMessageAt": { "type": "number" }
+      },
+      "required": ["userId", "userEmail", "userName", "lastMessageText", "status", "adminUnread", "userUnread", "lastMessageAt"]
+    },
+    "SupportMessage": {
+      "title": "Support Message",
+      "description": "An individual message inside a SupportRoom",
+      "type": "object",
+      "properties": {
+        "senderUid": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderPhoto": { "type": "string" },
+        "text": { "type": "string" },
+        "isAdminReply": { "type": "boolean" },
+        "timestamp": { "type": "number" }
+      },
+      "required": ["senderUid", "senderName", "text", "isAdminReply", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles and balances"
+    },
+    "/tokens/{tokenSymbol}": {
+      "schema": "Token",
+      "description": "Custom token definitions"
+    },
+    "/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Active orders in the exchange"
+    },
+    "/trades/{tradeId}": {
+      "schema": "Trade",
+      "description": "Historical trades"
+    },
+    "/transactions/{transactionId}": {
+      "schema": "Transaction",
+      "description": "User transaction history"
+    },
+    "/chats/{messageId}": {
+      "schema": "Chat",
+      "description": "Global and pair chat messages"
+    },
+    "/referrals/{referralId}": {
+      "schema": "Referral",
+      "description": "Referral and affiliate reward entries"
+    },
+    "/support_rooms/{userId}": {
+      "schema": "SupportRoom",
+      "description": "Core conversation and channel metadata for support"
+    },
+    "/support_rooms/{userId}/messages/{messageId}": {
+      "schema": "SupportMessage",
+      "description": "Support messages for a ticket"
+    }
+  }
+}
